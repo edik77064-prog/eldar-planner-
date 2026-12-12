@@ -71,6 +71,8 @@ h1{font-size:30px;text-transform:uppercase;letter-spacing:3px;border-bottom:4px 
 .mot .wr b{color:var(--tx);font-size:22px}
 .mot input{background:#000;color:var(--tx);border:2px solid var(--line);padding:4px 8px;font-size:16px}
 .d{background:#000}
+.up{width:100%;margin:4px 0 10px;padding:14px;background:var(--acc);color:#000;border:2px solid var(--acc);font-family:"Russo One",Oswald,Impact,sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:2px;border-radius:0}
+.up:disabled{background:#000;color:var(--tx);border-color:var(--line);font-size:16px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,7 +80,8 @@ h1{font-size:30px;text-transform:uppercase;letter-spacing:3px;border-bottom:4px 
 </head>
 <body>
 <h1>ELDAR PLANNER</h1>
-<div class="card mot"><div id="msg" class="msg"></div><div id="mot" class="q"></div><div class="wr">🔥 Серия: <b id="st">0</b> дн. · Подъём <input type="time" id="wk" value="06:00"></div></div>
+<div class="card mot"><div id="msg" class="msg"></div><div id="mot" class="q"></div>
+<button id="up" class="up">Я ВСТАЛ</button><div class="wr">🔥 Серия: <b id="st">0</b> дн. · Подъём <input type="time" id="wk" value="06:00"></div></div>
 <div class="tabs"><button id="tD" class="on">Сегодня</button><button id="tM">Месяц</button></div>
 
 <section id="vD">
@@ -209,7 +212,15 @@ function renderMot(){
   $('msg').textContent=msg; $('mot').textContent=PH[doy%PH.length];
   let s=0; for(let i=0;i<400;i++){const dd=new Date(); dd.setDate(dd.getDate()-i); if(pct(key(dd))>=0.5)s++; else if(i>0)break;}
   $('st').textContent=s;
+  const x=day(n), u=$('up');
+  if(x.up){
+    const q=x.up.split(':').map(Number), diff=q[0]*60+q[1]-wm;
+    u.textContent='Встал в '+x.up+(diff<=0?' — вовремя':' — опоздал на '+diff+' мин');
+    u.disabled=true;
+    if(d===0) $('msg').textContent='Ты встал. Теперь за дело.';
+  } else { u.textContent='Я ВСТАЛ'; u.disabled=false; }
 }
+$('up').onclick=()=>{const n=new Date();day(n).up=pad(n.getHours())+':'+pad(n.getMinutes());save();renderMot()};
 $('wk').onchange=()=>{try{localStorage.setItem(WK,$('wk').value)}catch(e){}renderMot()};
 show('D');
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
